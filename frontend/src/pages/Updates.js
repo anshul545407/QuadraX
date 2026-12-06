@@ -26,7 +26,7 @@ function Reader({ m }) {
   return (
     <div className="p-6" data-testid="updates-reader">
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <span className="chip border-teal/40 bg-teal/10 text-teal"><Database size={11} /> Rendered from local decrypted cache</span>
+        <span className="chip border-teal/40 bg-teal/10 text-teal"><Database size={11} />{" "}<span>Rendered from local decrypted cache</span></span>
         <span className="chip border-cyan/40 bg-cyan/10 text-cyan" data-testid="updates-zero-requests-badge">0 network requests to open</span>
       </div>
       <div className="font-mono text-[11px] text-slate-500">{m.sender === "icc" ? "From the ICC" : "Your follow-up"} · released {new Date(m.released_at).toLocaleString()}</div>

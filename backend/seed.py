@@ -36,7 +36,7 @@ DEMO_CASES = [
         "messages": [
             ("icc", "[DEMO DATA] Thank you for trusting the ICC with this report. Your identity is not known to us and we will not try to find it. Could you tell us whether the remarks were also made in written channels (chat, email, tickets)?"),
             ("complainant", "[DEMO DATA] Mostly verbal, but one comment was repeated in the sprint retro board. Two QA colleagues were present on 18 Nov."),
-            ("icc", "[DEMO DATA] Update from the ICC: we have completed two independent witness interviews and secured the retrospective board export through the system administrator under an evidence-preservation hold, without revealing the reason or the reporter. The witnesses' accounts are consistent with your report. Next steps: (1) a formal interview with the respondent will be scheduled under the company's Prevention of Sexual Harassment & Respectful Workplace policy; (2) an interim measure has been put in place so that sprint reviews for your project are now facilitated by a neutral delivery manager; (3) the respondent has been reminded in writing of the non-retaliation clause, which explicitly covers project reassignment. If you experience any change in your assignments or any form of retaliation, please reply here immediately; this thread remains encrypted end-to-end and replies are released in randomised batches. We expect to share the outcome of the formal interview within ten working days."),
+            ("icc", "[DEMO DATA] Update: two witness interviews are complete and both accounts match your report.\nAs an interim measure, sprint reviews are now run by a neutral delivery manager.\nA formal interview with the respondent is scheduled; expect an outcome within ten working days.\nReply here immediately if you notice any retaliation."),
         ],
     },
     {
@@ -155,8 +155,29 @@ def iso_or_none(dt):
     return dt.isoformat() if dt else None
 
 
+async def sync_demo_messages():
+    """Keep already-seeded [DEMO DATA] message text in sync with DEMO_CASES (re-encrypted with the case key)."""
+    import base64
+    for c in DEMO_CASES:
+        case = await db.cases.find_one({"case_id": c["case_id"], "demo": True}, {"_id": 0})
+        if not case:
+            continue
+        bits = pbkdf2(c["passcode"], base64.b64decode(case["kdf_salt"]), 64)
+        wk = case["wrapped_key_pass"]
+        case_key = AESGCM(bits[:32]).decrypt(base64.b64decode(wk["iv"]), base64.b64decode(wk["ct"]), None)
+        for i, (sender, text) in enumerate(c["messages"], start=1):
+            m = await db.messages.find_one({"case_id": c["case_id"], "seq": i, "sender": sender}, {"_id": 0})
+            if not m:
+                continue
+            current = json.loads(AESGCM(case_key).decrypt(base64.b64decode(m["iv"]), base64.b64decode(m["ct"]), None))
+            if current.get("text") != text and current.get("text", "").startswith("[DEMO DATA]"):
+                blob = enc_json(case_key, {**current, "text": text})
+                await db.messages.update_one({"id": m["id"]}, {"$set": blob})
+
+
 async def run_seed():
     await seed_users()
     await seed_cases()
+    await sync_demo_messages()
     keys = await db.settings.find_one({"_id": "org_keys"})
     STATE["public_key"] = keys["public_spki"]
