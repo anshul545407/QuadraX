@@ -20,3 +20,9 @@ Zero-knowledge, metadata-resistant whistleblowing platform for a 2–3 person IC
 - P1: heartbeat URL uniformity (real vs decoy polls can be told apart by a TLS-inspecting proxy; the unlock poll falls outside the rhythm)
 - P1: refresh stats and case detail together; standardise timestamp coarsening
 - P2: styled date picker, per-case ICC access control, key rotation, auto-deletion of closed cases
+
+## Iteration 2 (Dec 2026) – UI/content refinements
+- Landing page trimmed: a short subtitle, no paragraph inside the network-observer card, and the Judges banner directly below the hero. The pillars moved to /privacy (shared components/Pillars.js).
+- Privacy page: pillars at the top, a compact Observer | Can learn | Cannot learn table, and 3 limitation cards.
+- Demo Case A message #3 shortened. seed.sync_demo_messages re-encrypts already-seeded demo text using the case key.
+- Testing iteration 2 passed all checks (frontend 100%).
