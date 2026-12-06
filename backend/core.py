@@ -25,7 +25,7 @@ db = client[os.environ["DB_NAME"]]
 JWT_SECRET = os.environ["JWT_SECRET"]
 RELAY_SECRET = os.environ["RELAY_SECRET"].encode()
 
-CASE_ID_RE = re.compile(r"^SR(-[0-9A-HJKMNP-TV-Z]{4}){7}$")
+CASE_ID_RE = re.compile(r"^(QX|SR)(-[0-9A-HJKMNP-TV-Z]{4}){7}$")
 B64 = r"^[A-Za-z0-9+/=]*$"
 HEX64 = r"^[0-9a-f]{64}$"
 HEX32 = r"^[0-9a-f]{32}$"

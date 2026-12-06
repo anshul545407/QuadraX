@@ -1,9 +1,9 @@
-# ShadowReport – Anonymous Workplace Protection
+# QuadraX – Anonymous Workplace Protection
 
 > Zero-knowledge, metadata-resistant workplace whistleblowing & complaint management.
 > Built from scratch by **Team QuadraX** — Manashree Patil · Anshul Pal · Namrata Yadav · Ayushi Maurya.
 
-ShadowReport lets employees report harassment, discrimination, corruption, fraud, safety violations and data breaches **without revealing who they are**, and lets a lean 2–3 person Internal Complaints Committee (ICC) triage, investigate and resolve those cases. Everything is encrypted in the browser, and the relay actively defends against **traffic analysis** — not just content snooping.
+QuadraX lets employees report harassment, discrimination, corruption, fraud, safety violations and data breaches **without revealing who they are**, and lets a lean 2–3 person Internal Complaints Committee (ICC) triage, investigate and resolve those cases. Everything is encrypted in the browser, and the relay actively defends against **traffic analysis** — not just content snooping.
 
 ---
 
@@ -15,7 +15,7 @@ Encrypting a message hides *what* was said. On a corporate network, *that* somet
 * a burst of refreshes at 10:42 from one laptop reveals an anxious reporter;
 * a "case not found" response that is smaller than a real one confirms which IDs exist.
 
-ShadowReport neutralises those signals with four working pillars.
+QuadraX neutralises those signals with four working pillars.
 
 ## 2. The four metadata-resistance pillars
 
@@ -45,6 +45,7 @@ ShadowReport neutralises those signals with four working pillars.
 
 * **Frontend:** React 18, Tailwind CSS, Lucide icons, native Web Crypto API (PBKDF2, AES-GCM, RSA-OAEP), IndexedDB.
 * **Backend:** Python FastAPI, Motor (MongoDB). A document store is used instead of SQLite/PostgreSQL so data persists on the hosting platform; it stores exactly the same opaque rows.
+* **Case IDs:** new IDs use the `QX-` prefix (28 Crockford base32 chars, 140 bits); legacy/demo `SR-` IDs stay valid. Input is normalised on Track: spaces and any dash variant ignored, case-insensitive, look-alikes fixed (O→0, I/L→1).
 * **Internal → external mapping:** `Intake Triage → Received`, `Investigator Assigned / Witness Interviews / Evidence Review → In Review`, `Sanctions / Final Report → Update Available`, `Resolved & Closed → Closed`. A released ICC reply also raises `Update Available`; a complainant follow-up returns the label to the stage's mapped value. The internal stage, priority, category and assignee are **encrypted** with the case key — the server only sees the 4 labels.
 
 ### Pages
@@ -109,11 +110,11 @@ On first start the backend seeds the ICC org RSA key pair, three ICC accounts an
 
 ## 7. Honest threat model
 
-ShadowReport **reduces** what can be learned about a reporter. It does **not** provide 100 % anonymity.
+QuadraX **reduces** what can be learned about a reporter. It does **not** provide 100 % anonymity.
 
 | Observer | Can learn | Cannot learn |
 |---|---|---|
-| Corporate IT admin | That a device contacted the ShadowReport domain and when; anything on a company-managed device (MDM, endpoint agents, browser history) | Report content; which case a device belongs to; whether a case just received a reply |
+| Corporate IT admin | That a device contacted the QuadraX domain and when; anything on a company-managed device (MDM, endpoint agents, browser history) | Report content; which case a device belongs to; whether a case just received a reply |
 | Manager / respondent | That a complaint exists once the ICC acts; inferences from unique details in the content | Name, email, employee ID, phone (never collected); server logs linking a person (no IP / UA logging) |
 | Network observer / ISP | Your IP and that you use the service; total traffic volume | Content; case activity from response sizes or timing |
 | Relay operator / DB leak | Ciphertext, IVs, salts, wrapped keys, 4 labels, hour-rounded timestamps | Passcodes, plaintext, categories, stages, assignees, investigator private keys |

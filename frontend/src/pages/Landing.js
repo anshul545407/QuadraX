@@ -30,10 +30,10 @@ export default function Landing() {
           <div className="chip w-fit border-teal/40 bg-teal/10 text-teal"><ShieldCheck size={12} /> Zero-knowledge · Metadata-resistant</div>
           <h1 className="h-display mt-6 text-4xl leading-[1.05] sm:text-5xl lg:text-6xl" data-testid="landing-hero-title">
             Encryption hides <span className="text-slate-500 line-through decoration-rose-400/70">what</span> you said.
-            <br />ShadowReport also hides <span className="text-teal">that you said it.</span>
+            <br />QuadraX also hides <span className="text-teal">that you said it.</span>
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-400" data-testid="landing-hero-subtitle">
-            Most hotlines encrypt the message but leak its metadata: response sizes, timing and how often you check. ShadowReport makes every check-in look identical.
+            Most hotlines encrypt the message but leak its metadata: response sizes, timing and how often you check. QuadraX makes every check-in look identical.
           </p>
           <div className="flex flex-wrap gap-3 pt-6">
             <Link to="/report" className="btn-primary" data-testid="landing-raise-complaint-button">Raise a Complaint <ArrowRight size={16} /></Link>
@@ -45,7 +45,7 @@ export default function Landing() {
           <div className="mb-5 flex items-center gap-2"><Radar size={16} className="text-cyan" /><span className="font-display font-semibold text-white">What a network observer sees</span></div>
           <div className="space-y-5">
             <WireRow label="Typical encrypted hotline" />
-            <WireRow label="ShadowReport" uniform />
+            <WireRow label="QuadraX" uniform />
           </div>
         </div>
       </section>

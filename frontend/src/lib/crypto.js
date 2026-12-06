@@ -3,7 +3,7 @@ const enc = new TextEncoder();
 const dec = new TextDecoder();
 export const PBKDF2_ITERATIONS = 310000;
 const ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
-export const CASE_ID_RE = /^SR(-[0-9A-HJKMNP-TV-Z]{4}){7}$/;
+export const CASE_ID_RE = /^(QX|SR)(-[0-9A-HJKMNP-TV-Z]{4}){7}$/;
 
 export const utf8 = (s) => enc.encode(s);
 
@@ -20,11 +20,19 @@ export const randomBytes = (n) => crypto.getRandomValues(new Uint8Array(n));
 
 const randomChars = (n) => Array.from(randomBytes(n), (b) => ALPHABET[b & 31]).join("");
 // 28 Crockford base32 chars = 140 bits of entropy.
-export const genCaseId = () => "SR-" + randomChars(28).match(/.{4}/g).join("-");
+export const genCaseId = () => "QX-" + randomChars(28).match(/.{4}/g).join("-");
 // 30 chars = 150 bits of entropy.
 export const genPasscode = () => randomChars(30).match(/.{5}/g).join("-");
-export const normalizeCaseId = (s) => s.trim().toUpperCase().replace(/\s+/g, "");
-export const normalizePasscode = (s) => s.trim().toUpperCase().replace(/\s+/g, "");
+// Shared Crockford-style normalisation: ignore spaces/any dash variant, fix look-alikes (O→0, I/L→1), regroup.
+const crockford = (s) => s.toUpperCase().replace(/[^0-9A-Z]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1");
+export function normalizeCaseId(s) {
+  const m = crockford(s).match(/^(QX|SR)([0-9A-HJKMNP-TV-Z]{28})$/);
+  return m ? `${m[1]}-${m[2].match(/.{4}/g).join("-")}` : s.trim().toUpperCase();
+}
+export function normalizePasscode(s) {
+  const t = crockford(s);
+  return /^[0-9A-HJKMNP-TV-Z]{30}$/.test(t) ? t.match(/.{5}/g).join("-") : s.trim().toUpperCase();
+}
 
 export async function sha256hex(bytes) {
   return hex(await crypto.subtle.digest("SHA-256", bytes));

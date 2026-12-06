@@ -6,7 +6,7 @@ import Pillars from "../components/Pillars";
 const ACTORS = [
   {
     who: "Corporate IT administrator",
-    can: ["That a device contacted the ShadowReport domain, and when", "Device-level evidence on company-managed devices (MDM, endpoint agents, browser history)"],
+    can: ["That a device contacted the QuadraX domain, and when", "Device-level evidence on company-managed devices (MDM, endpoint agents, browser history)"],
     cannot: ["Report content, evidence or replies", "Which case a device belongs to (uniform size & rhythm)", "Whether a case just got a reply (jittered batches)"],
   },
   {
@@ -16,7 +16,7 @@ const ACTORS = [
   },
   {
     who: "Network observer (proxy, ISP, Wi-Fi owner)",
-    can: ["Your IP address and that you use ShadowReport", "Total traffic volume over time"],
+    can: ["Your IP address and that you use QuadraX", "Total traffic volume over time"],
     cannot: ["Content (HTTPS + AES-256-GCM)", "Case activity from sizes — every poll is 4,096 B", "Refresh spikes — constant 5s heartbeat"],
   },
   {
@@ -49,7 +49,7 @@ export default function Privacy() {
   return (
     <div className="mx-auto max-w-7xl px-5 py-14 lg:px-8">
       <PageHeader eyebrow="About privacy & security" title="An honest threat model." testId="privacy-header">
-        ShadowReport significantly reduces what can be learned about a reporter. It does not, and cannot, guarantee 100% anonymity.
+        QuadraX significantly reduces what can be learned about a reporter. It does not, and cannot, guarantee 100% anonymity.
       </PageHeader>
 
       <section data-testid="privacy-pillars">

@@ -116,7 +116,7 @@ export default function Track() {
             <form onSubmit={submit} className="card space-y-5 p-6 sm:p-8" data-testid="track-unlock-form">
               <div>
                 <label className="label" htmlFor="cid">Case ID</label>
-                <input id="cid" className="input font-mono" placeholder="SR-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" value={caseId} onChange={(e) => setCaseId(e.target.value)} autoComplete="off" spellCheck={false} data-testid="track-case-id-input" />
+                <input id="cid" className="input font-mono" placeholder="QX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" value={caseId} onChange={(e) => setCaseId(e.target.value)} autoComplete="off" spellCheck={false} data-testid="track-case-id-input" />
               </div>
               <div>
                 <label className="label" htmlFor="pc">Secret passcode</label>

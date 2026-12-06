@@ -15,13 +15,13 @@ import routes_inspector
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 logger = logging.getLogger("shadowreport")
 
-app = FastAPI(title="ShadowReport Blind Relay", docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(title="QuadraX Blind Relay", docs_url=None, redoc_url=None, openapi_url=None)
 api = APIRouter(prefix="/api")
 
 
 @api.get("/")
 async def root():
-    return {"service": "ShadowReport Blind Relay", "team": "QuadraX"}
+    return {"service": "QuadraX Blind Relay", "team": "QuadraX"}
 
 
 api.include_router(routes_relay.router)
@@ -71,7 +71,7 @@ async def startup():
     await load_settings()
     await run_seed()
     app.state.scheduler = asyncio.create_task(batch.scheduler_loop())
-    logger.info("ShadowReport relay ready")
+    logger.info("QuadraX relay ready")
 
 
 @app.on_event("shutdown")

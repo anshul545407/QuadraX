@@ -27,7 +27,7 @@ export function downloadRecoveryCard(caseId, passcode) {
   g.fillText("ZERO-KNOWLEDGE RECOVERY CARD", 100, 120);
   g.fillStyle = "#FFFFFF";
   g.font = "700 60px 'Chakra Petch', sans-serif";
-  g.fillText("ShadowReport", 100, 195);
+  g.fillText("QuadraX", 100, 195);
 
   const field = (label, value, y) => {
     g.fillStyle = "#94A3B8";
@@ -54,7 +54,7 @@ export function downloadRecoveryCard(caseId, passcode) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "shadowreport-recovery-card.png";
+    a.download = "quadrax-recovery-card.png";
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1500);
   }, "image/png");

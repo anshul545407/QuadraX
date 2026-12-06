@@ -33,7 +33,7 @@ export default function Navbar({ onInspector }) {
             <ShieldHalf size={18} className="text-teal" />
           </span>
           <span className="font-display text-lg font-bold tracking-tight text-white">
-            Shadow<span className="text-teal">Report</span>
+            Quadra<span className="text-teal">X</span>
           </span>
         </Link>
         <nav className="hidden items-center gap-1 xl:flex">

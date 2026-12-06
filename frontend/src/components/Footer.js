@@ -10,7 +10,7 @@ export default function Footer() {
         <div>
           <div className="flex items-center gap-2">
             <ShieldHalf size={18} className="text-teal" />
-            <span className="font-display text-lg font-bold text-white">ShadowReport</span>
+            <span className="font-display text-lg font-bold text-white">QuadraX</span>
           </div>
           <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-400">
             Anonymous Workplace Protection. Zero-knowledge, metadata-resistant reporting for lean Internal Complaints Committees.
@@ -34,7 +34,7 @@ export default function Footer() {
         </div>
       </div>
       <div className="border-t border-line px-5 py-5 text-center font-mono text-[11px] text-slate-500">
-        © 2026 Team QuadraX · ShadowReport · All cryptography runs in your browser via the Web Crypto API
+        © 2026 Team QuadraX · QuadraX Anonymous Workplace Protection · All cryptography runs in your browser via the Web Crypto API
       </div>
     </footer>
   );
