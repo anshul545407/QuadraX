@@ -52,7 +52,8 @@ function Workflow_({ row, caseKey, users, detail, onSaved }) {
     try {
       const meta = await encryptJSON(caseKey, { ...row.meta, stage, priority, assignee: assignee || null });
       await call(`/icc/cases/${row.case_id}/meta`, { method: "PUT", body: { meta } });
-      if (external !== detail.stage_status) {
+      const pendingStatus = [...(detail.queued || [])].reverse().find((q) => q.kind === "status")?.payload?.status;
+      if (external !== (pendingStatus || detail.stage_status)) {
         await call(`/icc/cases/${row.case_id}/status`, { method: "POST", body: { status: external } });
         toast.success(`Saved. External label "${external}" queued for jittered batch release.`);
       } else toast.success("Internal workflow saved (encrypted). External label unchanged.");

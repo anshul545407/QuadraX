@@ -1,0 +1,22 @@
+# ShadowReport – Anonymous Workplace Protection (Team QuadraX)
+
+## Original problem statement
+Zero-knowledge, metadata-resistant whistleblowing platform for a 2–3 person ICC. React + Tailwind + Web Crypto (PBKDF2 + AES-256-GCM + RSA-OAEP), FastAPI with an async jittered batch scheduler, a DB that stores only ciphertext, polls padded to a fixed size (4096/65536), a 5s robotic heartbeat, a Metadata Inspector, 8 pages, demo data, .gitignore and README. Team: Manashree Patil, Anshul Pal, Namrata Yadav, Ayushi Maurya.
+
+## User choices
+- Built-in investigator accounts (custom auth: a PBKDF2 auth key is bcrypt-verified; the RSA private key is unwrapped in the browser).
+- Platform MongoDB instead of SQLite.
+- The Case ID is read-only on the form, the heartbeat runs every 5s at 4096 B, and there is a Blind Storage audit view. Team credits appear in the footer and the README.
+
+## Architecture
+- backend: server.py, core.py (padding, rate limit, settings), routes_relay.py, routes_icc.py, routes_inspector.py, batch.py, seed.py
+- frontend: lib (crypto, sanitize, idb, api, recoveryCard), context (CaseSession, IccSession), 8 pages, InspectorPanel, CaseDetail, AdminSettings
+
+## Implemented (Dec 2026)
+- All 8 pages and the inspector drawer. The full employee↔ICC encrypted flow passed testing iteration 1 (backend 20/20, all frontend flows).
+- After iteration 1: inspector rows are masked (hashed case refs, no IDs in the wire log), login timing is equalised, and a second save no longer queues a duplicate status.
+
+## Backlog
+- P1: heartbeat URL uniformity (real vs decoy polls can be told apart by a TLS-inspecting proxy; the unlock poll falls outside the rhythm)
+- P1: refresh stats and case detail together; standardise timestamp coarsening
+- P2: styled date picker, per-case ICC access control, key rotation, auto-deletion of closed cases

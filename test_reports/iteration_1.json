@@ -1,0 +1,44 @@
+{
+  "summary": "Iteration 1 tested ShadowReport end to end. Backend: 20/20 pytest tests passed. They cover health, security headers, relay config, constant 4096 B polls for case A, case B, a nonexistent ID and a garbage ID (body length and Content-Length both 4096, also checked with curl through the public ingress), stable decoy material, followup with a wrong token returning 403, submit with a bad ID returning 400, ICC login 401/200 (PBKDF2 auth key computed in Python), auth on cases, list/detail/stats, investigator PUT settings returning 403, invalid pad 400, invalid status 400, login rate limit 429, no plaintext in Mongo, and the inspector state. Frontend (Playwright): every requested flow passed. Covered: landing pillars and CTAs; submit with a readOnly pre-filled SR ID, a sanitised JPEG and redirect to credentials (ID matched, copy buttons, recovery-card PNG download, continue gated by the checkbox, refresh redirects to /track); Track with a wrong passcode error, new case 'Received', demo A (3 msgs, Update Available) and demo B (0 msgs, In Review); heartbeat every 5s using decoy IDs while locked, all 4096 B, toggle stops polling; Updates reader opens with 0 network requests, complainant follow-up shows in the thread after a heartbeat, re-unlock comes from the IndexedDB cache with 0 requests; ICC wrong-password error, manual admin login, both demo login buttons, stats, registry rows decrypted, new case detail and attachment decrypted; workflow Witness Interviews/High/assignee queued then released by jitter (external In Review, then Update Available after the reply); the complainant sees the ICC reply; force flush releases the queue; the complainant follow-up appears on the ICC side; pad 65536 makes polls exactly 65536 and reverting gives 4096 again; inspector DB/Wire/Time tabs (no plaintext, verdict, metrics); privacy page; footer credits; mobile 390px with no overflow. The main findings are metadata leaks in the design and code (see action_items). They are not functional failures.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "GET /api/inspector/state", "issue": "No authentication is required, and the endpoint returns the full list of real case IDs with external_status, per-message sender, seq and released_at, plus a server wire_log holding the first 12 characters of each polled case ID and its timestamp. Anyone (for example a corporate IT admin) can list every real case and see when each one was polled, which defeats the decoy-ID cover traffic. Contents stay encrypted, but the 'metadata-resistant' claim is broken.", "priority": "HIGH"}
+    ],
+    "minor": [
+      {"endpoint": "POST /api/icc/login", "issue": "bcrypt runs only when the username exists. Unknown usernames return faster, so usernames can be enumerated by timing. Fix: run checkpw against a dummy hash when the user is not found."},
+      {"endpoint": "POST /api/icc/cases/{id}/status", "issue": "Dead code `data.status == 'Update Available' and False` (routes_icc.py:149). Saving the workflow again while a status change is still queued adds a duplicate status item, because the frontend compares against stage_status and ignores the pending queue."},
+      {"endpoint": "POST /api/relay/followup", "issue": "Timestamp coarsening is inconsistent: complainant messages are rounded to 15 min but ICC batch releases to 1 min (batch.py round_down(now(),1))."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Heartbeat cover traffic", "issue": "Polls can be told apart by URL. A locked session polls a new random decoy ID on every beat, while an unlocked session polls the same real ID again and again with a changing ?after= cursor. A TLS-inspecting corporate proxy can therefore tell real tracking from cover. Unlock also sends an extra poll outside the 5s rhythm (two polls in the same second were seen), and so does each wrong-passcode attempt.", "affected_selectors": ["track-unlock-button", "navbar-heartbeat-indicator"]},
+      {"flow": "ICC dashboard stats", "issue": "icc-stat-pending-batch can lag the case detail: it showed 2 pending while the queue had already been released. Stats and detail refresh on separate timers.", "affected_selectors": ["icc-stat-pending-batch", "icc-thread-queued-item"]}
+    ],
+    "design_issues": [
+      {"screen": "/report", "issues": ["submit-incident-date-input is a native <input type=date> (browser default picker) instead of a styled or shadcn calendar"]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_shadowreport_api.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Protect /api/inspector/state: require ICC auth or a demo-only flag, and/or redact case IDs (show a hashed or truncated ID) and drop the case-ID prefix from the wire_log refs. Today it publicly lists every real case ID.",
+    "Make cover polls look the same as real polls at URL level: keep one stable decoy ID per device/session (or send the ID in a padded POST body), and keep the ?after= cursor format constant.",
+    "During unlock, avoid the poll outside the heartbeat rhythm: reuse the next scheduled heartbeat, or fold the unlock fetch into the timer slot.",
+    "In ICC login, run bcrypt against a dummy hash for unknown users so response times are the same.",
+    "Optional: remove the `and False` dead code, prevent duplicate queued status items, and align timestamp rounding."
+  ],
+  "critical_code_review_comments": [
+    "routes_inspector.py exposes real case IDs and poll-timing metadata without auth (see backend critical).",
+    "CaseSession.beat uses genCaseId() each beat for decoys, so the URL pattern differs from real polls (see integration_issues).",
+    "IccSession keeps the non-extractable RSA private key in IndexedDB and clears it on the next load when sessionStorage is empty. Acceptable, but a tab that crashes leaves the key in IDB until the next visit.",
+    "The ingress/platform adds access-control-allow-origin: * on top of the app's CORS. This is not app code, but worth knowing.",
+    "Code quality is good overall: files are under 250 lines, Pydantic validation is used, _id is excluded, env vars are used, and security headers are present."
+  ],
+  "updated_files": ["/app/backend/tests/test_shadowreport_api.py", "/app/backend/tests/cleanup_iteration1.py"],
+  "success_rate": {"backend": "100% (20/20)", "frontend": "100% of requested flows"},
+  "seed_data_creation": "Created one complainant case, SR-WQYC-8P0B-1TK0-JXHB-P4FK-HPA0-JST3 (TEST_ title, 1 attachment, 1 ICC reply, 2 queue items), then deleted all of it by id. On demo Case B I posted 1 complainant follow-up and 1 ICC reply, then deleted both by id and restored msg_seq=0 and external_status='In Review'. Pad size is back at 4096 (checked in the DB).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use REACT_APP_BACKEND_URL from frontend/.env (silent-whistle--78bpf8fv...), not the URL in the briefing. For API login, compute auth_key = PBKDF2-SHA256(password, 'shadowreport-icc-auth:'+username, 310000, 32).hex(); see the icc_auth_key helper in the test file. The demo login buttons work in the UI. Track demo buttons fill the form; click track-unlock-button if the case does not auto-unlock. /updates needs SPA navigation (track-open-updates-button) because the session is in memory. cleanup_iteration1.py contains hardcoded ids and has already been run; do not rerun it blindly."
+}

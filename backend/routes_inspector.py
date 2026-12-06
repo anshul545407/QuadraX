@@ -1,11 +1,16 @@
 """Read-only 'Blind Relay Inspector' feed for judges: raw stored rows (ciphertext only), wire sizes and batch timing."""
 import time
+import hashlib
 
 from fastapi import APIRouter
 
 from core import db, STATE, short
 
 router = APIRouter(prefix="/inspector")
+
+
+def ref(case_id):
+    return "case#" + hashlib.sha256(case_id.encode()).hexdigest()[:8]
 
 
 def blob(b):
@@ -25,18 +30,18 @@ async def inspector_state():
         "settings": STATE["settings"],
         "db": {
             "cases": [{
-                "case_id": c["case_id"], "external_status": c["external_status"], "kdf_salt": c["kdf_salt"],
+                "case_ref": ref(c["case_id"]), "external_status": c["external_status"], "kdf_salt": c["kdf_salt"],
                 "wrapped_key_pass": blob(c["wrapped_key_pass"]), "wrapped_key_icc": short(c["wrapped_key_icc"], 32),
                 "report": blob(c["report"]), "meta": blob(c["meta"]), "auth_verifier": short(c["auth_verifier"], 16),
                 "created_at": c["created_at"], "demo": c.get("demo", False),
             } for c in cases],
-            "messages": [{"id": short(m["id"], 10), "case_id": m["case_id"], "seq": m["seq"], "sender": m["sender"],
+            "messages": [{"id": short(m["id"], 10), "case_ref": ref(m["case_id"]), "seq": m["seq"], "sender": m["sender"],
                           "iv": m["iv"], "ct": short(m["ct"], 32), "released_at": m["released_at"]} for m in messages],
-            "queue": [{"id": short(q["id"], 10), "case_id": q["case_id"], "kind": q["kind"],
+            "queue": [{"id": short(q["id"], 10), "case_ref": ref(q["case_id"]), "kind": q["kind"],
                        "payload": {k: short(v, 24) for k, v in (q["payload"] or {}).items()}} for q in queue],
-            "attachments": [{"id": short(a["id"], 10), "case_id": a["case_id"], "iv": a["iv"], "bytes": a["bytes"]} for a in atts],
+            "attachments": [{"id": short(a["id"], 10), "case_ref": ref(a["case_id"]), "iv": a["iv"], "bytes": a["bytes"]} for a in atts],
         },
-        "wire_log": list(STATE["wire_log"])[:25],
+        "wire_log": [{"at": w["at"], "bytes": w["bytes"], "kind": w["kind"]} for w in list(STATE["wire_log"])[:25]],
         "batch": {
             "pending": len(queue),
             "next_release_at": STATE["next_release_at"],

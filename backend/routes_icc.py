@@ -16,6 +16,7 @@ import batch
 
 router = APIRouter(prefix="/icc")
 bearer = HTTPBearer(auto_error=False)
+_DUMMY_HASH = bcrypt.hashpw(b"timing-equaliser", bcrypt.gensalt()).decode()
 USER_PROJECTION = {"_id": 0, "auth_hash": 0, "kw_salt": 0, "wrapped_private_key": 0}
 
 
@@ -66,7 +67,8 @@ async def login(data: LoginIn, request: Request):
     username = data.username.strip().lower()
     rate_limit(request, "login", 8, 300, username)
     user = await db.users.find_one({"username": username}, {"_id": 0})
-    if not user or not bcrypt.checkpw(data.auth_key.encode(), user["auth_hash"].encode()):
+    valid = bcrypt.checkpw(data.auth_key.encode(), (user["auth_hash"] if user else _DUMMY_HASH).encode())
+    if not user or not valid:
         raise HTTPException(401, "Invalid username or password")
     token = jwt.encode({"sub": username, "role": user["role"], "exp": now() + timedelta(hours=8)}, JWT_SECRET, algorithm="HS256")
     return {
@@ -146,7 +148,7 @@ async def enqueue(case_id: str, kind: str, payload: dict):
 
 @router.post("/cases/{case_id}/status")
 async def queue_status(case_id: str, data: StatusIn, user=Depends(current_user)):
-    if data.status not in EXTERNAL_STATUSES or data.status == "Update Available" and False:
+    if data.status not in EXTERNAL_STATUSES:
         raise HTTPException(400, "Status must be one of the four external labels")
     await ensure_case(case_id)
     await enqueue(case_id, "status", {"status": data.status})

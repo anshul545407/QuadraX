@@ -107,7 +107,7 @@ async def poll(case_id: str, request: Request, after: int = 0):
     response = padded_response(body, pad)
     t = time.time()
     STATE["poll_times"].append(t)
-    STATE["wire_log"].appendleft({"at": t, "ref": short(cid, 12), "bytes": len(response.body), "kind": "poll"})
+    STATE["wire_log"].appendleft({"at": t, "bytes": len(response.body), "kind": "poll"})
     return response
 
 

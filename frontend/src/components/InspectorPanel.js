@@ -49,7 +49,7 @@ function WireTab({ state }) {
       <div className="mb-2 font-mono text-[11px] uppercase tracking-widest text-cyan">This browser · measured response bodies</div>
       <LogList items={pollLog.map((p) => ({ at: p.at, ref: `${p.kind} · ${p.ref}`, bytes: p.bytes, header: p.header }))} testId="inspector-client-wire-log" />
       <div className="mb-2 mt-6 font-mono text-[11px] uppercase tracking-widest text-cyan">Relay · bytes written per poll (all clients)</div>
-      <LogList items={(state?.wire_log || []).map((w) => ({ ...w, at: w.at * 1000 }))} testId="inspector-server-wire-log" />
+      <LogList items={(state?.wire_log || []).map((w) => ({ ...w, ref: w.kind, at: w.at * 1000 }))} testId="inspector-server-wire-log" />
     </div>
   );
 }
