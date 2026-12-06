@@ -1,72 +1,45 @@
-# ShadowReport – Anonymous Workplace Protection (Team QuadraX)
+# ShadowReport – Page Screenshot Set
 
-A whistleblowing and complaint platform where employees report workplace problems without giving any identity, and everything they write is encrypted in their own browser before it leaves the device.
-A small 2–3 person Internal Complaints Committee (ICC) sorts, investigates and closes cases. The server only ever holds unreadable data, and it actively hides traffic patterns (response sizes, timing, polling) that could otherwise give a reporter away.
+A full set of desktop screenshots covering every page of the ShadowReport website, taken from the live preview.
+The images appear in the chat and also come as one download, so the site can be reviewed, shared or used in a presentation.
 
 ## Who it's for
-- **Employees / complainants**: anyone reporting harassment, discrimination, fraud, safety or data issues who needs to stay anonymous from IT, managers and network observers.
-- **ICC members (Admin, Investigator)**: the small committee that receives, investigates and replies to cases.
-- **Hackathon judges**: people who need to check the privacy claims quickly using demo cases and the browser's Network tab.
+- **The project owner / Team QuadraX**: to check how each page looks and to use the images in hackathon slides, the README or submissions.
+- **Judges or reviewers**: to see the whole product at a glance without clicking through it.
 
 ## Core features and experience
-**Employee side (no account, no name/email/ID/phone ever asked; no IP or browser details logged)**
-- Anonymous complaint form: category (Harassment, Discrimination, Corruption, Fraud, Safety Violations, Data Breaches, Other), title, description, incident date, optional evidence files.
-- Evidence cleaning in the browser: photo location/camera data and file metadata are removed before encryption.
-- One-time Case ID (e.g. `SR-8M4K-2P9Q`, 128-bit+) and a strong Secret Passcode, created in the browser and shown once with a "Save This Now" warning, copy buttons and a downloadable Recovery Card. The passcode never reaches the server.
-- Track My Report: unlock with Case ID + Passcode; only four outside statuses ever shown: Received, In Review, Update Available, Closed.
-- Encrypted updates thread: ICC messages are decrypted on the device and kept in a local browser cache, so re-opening an update sends no new requests. Employees can reply and attach more evidence, encrypted.
-- "Robotic heartbeat": steady background check-ins on a fixed rhythm (can be turned on/off) so manual refreshes don't stand out.
-
-**ICC side**
-- Investigator login (Emergent-managed email + password) with a one-click **Demo Investigator Login** for judges.
-- Separate key passphrase: each investigator's private decryption key is stored encrypted on the server and unlocked only in their browser with a passphrase, so it works on any device without the server being able to read it.
-- Dashboard stats: Total Open, Closed, Average Resolution Time, Pending Batch Queue.
-- Case list showing only Case ID, category, priority, assigned member and outside status.
-- In-browser decryption of reports and evidence; assign cases and set priority.
-- Detailed internal stages (Intake Triage, Investigator Assigned, Witness Interviews, Evidence Review, Sanctions / Final Report) that automatically map to the four outside statuses.
-- Encrypted replies and questions back to the complainant.
-- Admin role can add investigators and manage settings.
-
-**Metadata defenses (working, not decorative)**
-- Fixed-size responses: every case check returns exactly the same byte size (4096 by default, switchable to 65536) whether the case exists, is empty, or has a long reply.
-- Delayed batch delivery: ICC replies and status changes wait in a queue and are released in groups at random-jittered intervals (5–15 s in demo mode), plus a **Force Flush Batch** button.
-- **Live Metadata & Blind Relay Inspector** (opens from the navbar):
-  - Blind database view – raw stored rows showing only ciphertext, IVs, salts and the 4 statuses.
-  - Wire-size log – exact byte sizes of recent checks, showing identical sizes across cases.
-  - Timing monitor – pending queue, countdown to the next jittered release, heartbeat status.
-
-**Pages**
-1. Landing (metadata surveillance vs. content encryption, 4 pillars, Raise a Complaint / Track My Case / Investigator Portal)
-2. Submit Anonymous Report
-3. Case ID & Passcode (one-time display, copy, Recovery Card download)
-4. Track My Report (status shield, heartbeat toggle, demo case credentials)
-5. Encrypted Updates (local decryption, two-way thread, offline cache read)
-6. Investigator Login (with Demo Login)
-7. Investigator Dashboard
-8. About Privacy & Security (honest threat model: what an IT admin, manager and network observer can and cannot learn; limits around IP addresses, browser fingerprinting, compromised devices and small anonymity sets; never claims "100% anonymity")
-
-**Repository**
-- `.gitignore` with the listed patterns, and a full `README.md` for Team QuadraX (Manashree Patil, Anshul Pal, Namrata Yadav, Ayushi Maurya): overview, 4 pillars, architecture, setup, demo credentials, Network-tab walkthrough, threat model and limits.
+- **One full-page desktop screenshot per page**, from the top of the page down to the footer:
+  1. Landing page
+  2. Submit Anonymous Report (the form, with the locked, pre-filled Case ID)
+  3. Case ID & Passcode (the one-time display that follows a real test submission)
+  4. Track My Report (a `[DEMO DATA]` case unlocked, showing the 4-state status shield and the heartbeat log)
+  5. Encrypted Updates (the demo case thread, with a message open in the reader)
+  6. Investigator Login (with the Demo Investigator and Demo Admin buttons)
+  7. Investigator Dashboard (signed in as Demo Admin, with a demo case open and decrypted)
+  8. About Privacy & Security (the threat model and limitations)
+- **Extra shots of the Metadata Inspector** drawer, one for each tab: Blind Database, Wire Sizes and Temporal Decoupling.
+- **Realistic content on every page**: demo cases are unlocked and the investigator is signed in, so no page appears empty or locked.
+- **Delivery**: each image appears in the chat with a short caption naming the page. All of them are also bundled into one downloadable zip, with numbered file names (for example `01-landing.png`).
 
 ## User flow
-- **Employee**: Landing → Raise a Complaint → fill form + attach evidence (cleaned and encrypted locally) → receive Case ID + Passcode, save Recovery Card → later, Track My Report → enter credentials → see status → open Encrypted Updates → read decrypted ICC messages → send follow-up.
-- **Investigator**: Investigator Portal → log in (or Demo Login) → enter key passphrase → dashboard → open case → decrypt and read → assign / set stage → reply → reply waits in batch queue → released after jitter (or Force Flush) → employee sees "Update Available".
-- **Judge**: Track page → open both `[DEMO DATA]` cases with DevTools open → confirm identical response sizes → open the Inspector to watch stored ciphertext, sizes and batch timing.
+1. The screenshots are taken in page order, 1 to 8, followed by the Inspector tabs.
+2. Each image appears in the chat with its page name.
+3. One download link provides all the images together.
 
 ## UI/UX feel
-Dark cybersecurity look: navy `#090D16` and deep purple `#161229` backgrounds, teal `#14B8A6` and cyan `#06B6D4` accents, rounded cards, sharp typography, small purposeful animations, fully responsive on phone and desktop. Security states (encrypted, padded, queued) are shown clearly so the privacy features are visible.
+- The current design is captured exactly as it is: dark navy and deep purple backgrounds with teal and cyan accents. Nothing about the site's look is changed for the screenshots.
+- A standard wide desktop view, sharp enough for text to be readable in slides.
 
 ## Implementation phases
-- **Phase 1 – MVP (built now)**: all 8 pages, full browser encryption for reports, evidence and two-way thread, metadata stripping, one-time credentials + Recovery Card, 4-state tracking, local cache, heartbeat, fixed-size responses, jittered batch queue with Force Flush, Inspector panel, investigator login with Demo Login and key passphrase, dashboard with stats/assignment/stages/replies, two `[DEMO DATA]` cases, `.gitignore` and README. Full employee-to-investigator flow verified end to end.
-- **Phase 2**: Admin tools for rotating investigator keys and re-sharing cases, multi-investigator per-case access control, audit trail that records actions without identities, decoy cover-traffic requests.
-- **Phase 3**: Tor/onion-friendly access guide, scheduled auto-deletion of closed cases, exportable encrypted final reports, multi-language support.
+- **Phase 1 – now**: Take full-page desktop screenshots of all 8 pages and the 3 Inspector tabs. Show them in the chat and provide one zip download.
+- **Phase 2 (later, if wanted)**: Mobile-size versions of every page, plus short screen recordings of key flows (submit → credentials; ICC reply → batch release → complainant sees the update).
+- **Phase 3 (later, if wanted)**: Annotated images with callouts (for example "4096 bytes" or "decrypted locally") for a pitch deck or the README.
 
 ## Assumptions
-- Investigators sign in with Emergent-managed email + password (the answer mentioned both options; the managed option is used since it is secure and maintained). The Demo Investigator button signs into a pre-made demo account.
-- No Admin emails given: only the demo admin account has the Admin role for now; more admins can be added later.
-- Data is kept in the platform's built-in database (instead of SQLite/PostgreSQL), holding only ciphertext, IVs, salts and the 4 statuses.
-- Reports are encrypted so the whole ICC team (all investigators' keys) can read them; per-case restriction comes in Phase 2.
-- Batch release default is 5–15 s jitter in demo mode; response size default 4096 bytes, toggle to 65536 in the Inspector.
-- Heartbeat default interval about 10 seconds, on by default on the Track page.
-- Basic rate limiting and secure headers are applied; no IPs or user agents are stored or logged.
-- Demo case credentials are shown openly on the Track page, labeled `[DEMO DATA]`.
+- Desktop only, full page from top to bottom, delivered in the chat and as one download (as chosen).
+- The desktop width is a standard wide laptop or monitor view (about 1440–1920 px).
+- Screenshots come from the current preview site, and nothing in the app is changed.
+- The Case ID & Passcode page only appears after a fresh submission, so one clearly labelled test complaint is submitted. It stays in the preview database as a normal case and shows up on the ICC dashboard.
+- Track and Updates use demo Case A (the one with messages). The Dashboard uses the Demo Admin login, with demo Case A open.
+- The Track and Credentials screenshots show demo or test Case IDs and passcodes. These are demo values only and are safe to share.
+- The download is a single zip of PNG images, provided as a link in the chat.
