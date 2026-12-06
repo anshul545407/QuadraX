@@ -26,3 +26,9 @@ Zero-knowledge, metadata-resistant whistleblowing platform for a 2–3 person IC
 - Privacy page: pillars at the top, a compact Observer | Can learn | Cannot learn table, and 3 limitation cards.
 - Demo Case A message #3 shortened. seed.sync_demo_messages re-encrypts already-seeded demo text using the case key.
 - Testing iteration 2 passed all checks (frontend 100%).
+
+## Iteration 3 (Dec 2026)
+- Case ID fix: normalizeCaseId/normalizePasscode are shared (any dash variant or space, case-insensitive, O→0, I/L→1, regroup). New IDs use the QX- prefix; SR- stays valid (frontend and backend regex).
+- Visible brand renamed ShadowReport→QuadraX (navbar, title, hero, footer, recovery card, Privacy, README, API root). Internal crypto labels are unchanged so keys stay valid.
+- Testing iteration 3: backend 27/27, frontend 100%.
+- Backlog: a check character in Case IDs to catch G/6-type misreads; backend-side normalisation.

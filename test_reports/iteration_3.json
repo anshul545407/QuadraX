@@ -1,0 +1,20 @@
+{
+  "summary": "Iteration 3: Tested the Case ID format fix and the ShadowReport->QuadraX rename. Backend: 27/27 pytest passed (regression suite + new test_case_id_format.py). Frontend E2E: submitted 1 report; the new ID starts with QX- and matches the credentials page. It unlocked on /track when typed lowercase, with spaces instead of dashes and extra padding, and with the passcode in lowercase; status was Received and no error showed. Look-alike input (l/I for 1) also unlocked. Demo Case A unlocked. Demo Case B unlocked when typed lowercase with U+2011 hyphens. A well-formed but non-existent ID (SR-KMYJ-Y56F-...) gave the generic 'Could not unlock' message, not the format error. A wrong passcode gave 'Could not unlock'. A malformed ID still gives the format error. Rename: title, navbar, hero, subtitle, wire label, Privacy page, README and footer credits (4 names) all show QuadraX. No 'ShadowReport' appears in the visible text or HTML of /, /report, /track, /updates, /privacy, /icc/login or /icc/dashboard. ICC demo admin login works; the new QX case showed up in the registry and decrypted. Polls return 4096 bytes for QX and SR IDs.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": ["/app/backend/tests/test_case_id_format.py", "/app/backend/tests/test_shadowreport_api.py", "/app/test_reports/pytest/iteration3.xml"],
+  "action_items": [
+    "CUSTOMER CASE (inform user / consider improvement): the DB holds case SR-KMYJ-Y5GF-YSWM-VJ25-4B7F-13VR-R0HH (created 2026-12-06), but the user typed SR-KMYJ-Y56F-... (G misread as 6). The format error is fixed, but this user will now see 'Could not unlock' because the ID they have differs by one character from the real one. normalizeCaseId cannot fix G/6 confusion. Suggest telling the user to re-check the 3rd group (Y5GF), and consider adding a check character or using a more readable font on the credentials page and recovery card."
+  ],
+  "critical_code_review_comments": [
+    "The backend submit/poll call .upper() on case_id but does not apply the Crockford O->0, I/L->1 mapping. This is harmless because the frontend always normalises first, but a non-UI client sending 'O' would get a decoy. Optional: share the normalisation on the backend.",
+    "normalizeCaseId falls back to the raw uppercased input when there aren't 28 chars, so 27- or 29-char typos show the format error. That is fine, but the message could say how many characters are expected."
+  ],
+  "updated_files": ["/app/backend/tests/test_case_id_format.py"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "Created 1 UI report (QX-J7P5-DR6P-P1F9-S3ST-KR55-WGDQ-H2ZG) and, by accident, 1 junk API case (QX-KMYJ-Y56F-YSWM-VJ25-4B7F-13VR-R0HH, from a lowercase submit test). Both were deleted by exact case_id. The user's case SR-KMYJ-Y5GF-... and the demo cases were not modified.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "The backend uppercases case_id on submit (a lowercase submit is accepted, by design). Submissions appear in the ICC registry right away or after the force flush. Use frontend/.env REACT_APP_BACKEND_URL (silent-whistle--78bpf8fv), not the URL in the briefing.",
+  "rca of the issue": "Reproduced: SR-KMYJ-Y56F-... now passes the format check and returns the generic 'Could not unlock'. The real record is SR-KMYJ-Y5GF-..., so the user mis-transcribed one character (6 vs G). The fix is correct for O/0, I/L/1, case, spaces and unicode hyphens. I could not test unlocking the user's real case because its passcode is unknown."
+}
