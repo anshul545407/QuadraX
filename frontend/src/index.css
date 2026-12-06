@@ -1,0 +1,78 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --navy: #090d16;
+  --plum: #161229;
+  --teal: #14b8a6;
+  --cyan: #06b6d4;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background-color: var(--navy);
+  color: var(--text);
+  font-family: Manrope, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(rgba(20, 184, 166, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(20, 184, 166, 0.035) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+::selection { background: rgba(20, 184, 166, 0.35); color: #fff; }
+#root { position: relative; z-index: 1; }
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-line bg-plum/80 backdrop-blur-md;
+  }
+  .card-navy { @apply rounded-2xl border border-line bg-navy-2/90; }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 font-semibold text-sm
+      transition-[background-color,color,transform,box-shadow,border-color] duration-200 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-primary {
+    @apply btn bg-teal text-navy hover:bg-cyan hover:-translate-y-0.5 shadow-[0_0_0_1px_rgba(20,184,166,.4),0_10px_30px_-10px_rgba(20,184,166,.6)];
+  }
+  .btn-ghost {
+    @apply btn border border-line bg-white/[0.03] text-slate-200 hover:border-teal/60 hover:text-white hover:-translate-y-0.5;
+  }
+  .btn-sm { @apply px-3 py-2 text-xs rounded-lg; }
+  .input {
+    @apply w-full rounded-xl border border-line bg-navy/80 px-4 py-3 text-sm text-slate-100 placeholder:text-slate-500
+      outline-none transition-[border-color,box-shadow] duration-200 focus:border-teal focus:shadow-[0_0_0_3px_rgba(20,184,166,.18)];
+  }
+  .label { @apply mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400; }
+  .chip { @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-semibold tracking-wide; }
+  .eyebrow { @apply font-mono text-xs uppercase tracking-[0.25em] text-teal; }
+  .h-display { @apply font-display font-bold tracking-tight text-white; }
+  .mono-cell { @apply font-mono text-[11px] text-slate-300 whitespace-nowrap; }
+}
+
+.stagger > * { animation: rise .6s cubic-bezier(.2,.7,.2,1) both; }
+.stagger > *:nth-child(2) { animation-delay: .08s; }
+.stagger > *:nth-child(3) { animation-delay: .16s; }
+.stagger > *:nth-child(4) { animation-delay: .24s; }
+.stagger > *:nth-child(5) { animation-delay: .32s; }
+.stagger > *:nth-child(6) { animation-delay: .40s; }
+
+.scroll-thin::-webkit-scrollbar { height: 6px; width: 6px; }
+.scroll-thin::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, .25); border-radius: 9px; }
+
+select.input { appearance: none; background-image: linear-gradient(45deg, transparent 50%, #94a3b8 50%), linear-gradient(135deg, #94a3b8 50%, transparent 50%); background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
+input[type="date"].input::-webkit-calendar-picker-indicator { filter: invert(0.7); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
